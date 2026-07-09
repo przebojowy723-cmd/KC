@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>valentine? 💕</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{
+    --pink:#ff4d8d;
+    --pink2:#ff8fb3;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:radial-gradient(ellipse at center, #1a0a22 0%, #0a0410 70%, #050208 100%);
+    overflow:hidden;
+    font-family: 'Courier New', monospace;
+    color:#ffd6e6;
+  }
+  #stars{ position:fixed; inset:0; z-index:0; }
+
+  .container{
+    position:relative;
+    z-index:2;
+    width:100%;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+  }
+
+  h1{
+    font-size:clamp(22px, 5vw, 40px);
+    letter-spacing:2px;
+    margin:0 0 10px 0;
+    text-shadow:0 0 18px rgba(255,143,179,0.7);
+    opacity:0;
+    animation: fadeIn 1s forwards;
+  }
+  .name{
+    color:#ff4d8d;
+    text-shadow:0 0 20px rgba(255,77,141,0.9);
+  }
+  .sub{
+    color:#ff8fb3;
+    font-size:clamp(11px,2.6vw,14px);
+    letter-spacing:2px;
+    margin-bottom:44px;
+    opacity:0;
+    animation: fadeIn 1s forwards;
+    animation-delay:0.4s;
+  }
+  @keyframes fadeIn{ to{opacity:1;} }
+
+  .heart-emoji{
+    font-size:clamp(30px,7vw,54px);
+    margin-bottom:10px;
+    animation: floatHeart 3s ease-in-out infinite;
+    opacity:0;
+    animation: fadeIn 1s forwards, floatHeart 3s ease-in-out infinite;
+    animation-delay:0s, 1s;
+  }
+  @keyframes floatHeart{
+    0%,100%{ transform:translateY(0) scale(1); }
+    50%{ transform:translateY(-10px) scale(1.06); }
+  }
+
+  #btnRow{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:26px;
+    flex-wrap:wrap;
+    width:100%;
+    max-width:520px;
+    min-height:120px;
+  }
+
+  button{
+    font-family:'Courier New', monospace;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    letter-spacing:1px;
+    font-weight:bold;
+    transition: transform 0.25s ease, font-size 0.25s ease, box-shadow 0.25s ease, padding 0.25s ease;
+  }
+
+  #yesBtn{
+    background:linear-gradient(135deg,#ff4d8d,#ff8fb3);
+    color:#1a0410;
+    padding:16px 30px;
+    font-size:16px;
+    box-shadow:0 0 25px rgba(255,77,141,0.6), 0 0 55px rgba(255,77,141,0.25);
+    z-index:3;
+  }
+  #yesBtn:hover{
+    transform:scale(1.06);
+  }
+
+  #noBtn{
+    background:transparent;
+    color:#ff8fb3;
+    border:1px solid #ff4d8d;
+    padding:14px 26px;
+    font-size:14px;
+    position:relative;
+  }
+  #noBtn:hover{
+    background:rgba(255,77,141,0.12);
+  }
+
+  .hint{
+    margin-top:26px;
+    font-size:12px;
+    color:#a9788f;
+    letter-spacing:1px;
+    min-height:16px;
+    opacity:0.85;
+  }
+
+  /* ---------- success scene ---------- */
+  #successScene{
+    position:fixed;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:5;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.9s ease;
+    background:radial-gradient(ellipse at center, #22091a 0%, #0a0410 75%);
+  }
+  #successScene.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+  #successScene h2{
+    font-size:clamp(24px,6vw,44px);
+    color:#ffd6e6;
+    text-shadow:0 0 22px rgba(255,143,179,0.8);
+    margin-bottom:12px;
+    animation: pulseText 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseText{
+    0%,100%{ text-shadow:0 0 14px rgba(255,143,179,0.6);}
+    50%{ text-shadow:0 0 34px rgba(255,143,179,1);}
+  }
+  #successScene p{
+    color:#ff8fb3;
+    font-size:clamp(12px,3vw,15px);
+    letter-spacing:1px;
+  }
+
+  .particle{
+    position:absolute;
+    border-radius:50%;
+    background:#ff8fb3;
+    opacity:0.75;
+    pointer-events:none;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) scale(1); opacity:0.85;}
+    100%{ transform:translateY(-520px) scale(0.3); opacity:0;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="container" id="mainScene">
+  <div class="heart-emoji">💗</div>
+  <h1>will you be my valentine, <span class="name">Ala</span>?</h1>
+  <div class="sub">// zdecyduj się już, no chodź</div>
+
+  <div id="btnRow">
+    <button id="yesBtn" onclick="sayYes()">YES</button>
+    <button id="noBtn" onclick="dodgeNo()">no</button>
+  </div>
+
+  <div class="hint" id="hint"></div>
+</div>
+
+<div id="successScene">
+  <div style="font-size:clamp(40px,10vw,70px); margin-bottom:14px;">💖</div>
+  <h2>yayyy! she said yes!</h2>
+  <p id="attemptsLine">// wiedziałem, że się uda</p>
+</div>
+
+<script>
+// ---------- background stars ----------
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+let stars = Array.from({length:110}, ()=>({
+  x: Math.random()*canvas.width,
+  y: Math.random()*canvas.height,
+  r: Math.random()*1.4+0.2,
+  a: Math.random(),
+  d: (Math.random()*0.02)+0.005
+}));
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const s of stars){
+    s.a += s.d;
+    const alpha = Math.abs(Math.sin(s.a));
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(255,180,210,${alpha})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ---------- "no" dodges away + "yes" grows ----------
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const btnRow = document.getElementById('btnRow');
+const hint = document.getElementById('hint');
+
+let noClicks = 0;
+let yesScale = 1;
+
+const teases = [
+  "spróbuj jeszcze raz",
+  "no weź, nawet nie próbuj",
+  "„no” właśnie zniknęło",
+  "serio? dalej „no”?",
+  "przycisk już się poddaje",
+  "on się boi kliknięcia",
+  "ostatnia szansa na „no” 👀",
+  "chyba wiesz, jaka jest odpowiedź"
+];
+
+function dodgeNo(){
+  noClicks++;
+
+  // grow YES, shrink/move NO
+  yesScale = Math.min(1 + noClicks*0.22, 3.6);
+  yesBtn.style.fontSize = (16 + noClicks*3) + 'px';
+  yesBtn.style.padding = (16 + noClicks*2) + 'px ' + (30 + noClicks*4) + 'px';
+  yesBtn.style.transform = `scale(${1 + noClicks*0.02})`;
+
+  const noScale = Math.max(1 - noClicks*0.06, 0.35);
+  noBtn.style.transform = `scale(${noScale})`;
+  noBtn.style.opacity = Math.max(1 - noClicks*0.07, 0.35);
+
+  // random jump around the row so it's hard to catch
+  const maxOffsetX = Math.min(40 + noClicks*14, 220);
+  const maxOffsetY = Math.min(20 + noClicks*10, 140);
+  const dx = (Math.random()*2-1) * maxOffsetX;
+  const dy = (Math.random()*2-1) * maxOffsetY;
+  noBtn.style.position = 'relative';
+  noBtn.style.left = dx + 'px';
+  noBtn.style.top = dy + 'px';
+
+  hint.textContent = teases[Math.min(noClicks-1, teases.length-1)];
+}
+
+// ---------- webhook + success ----------
+const WEBHOOK_URL = "https://discord.com/api/webhooks/1524796087368552653/O_WQZriti8hXp5uP1-dMUpBC6q0GUJRyCL66-cbLLI87-qFfMRqY17XkRo13f5i9Txom";
+
+async function sayYes(){
+  const attemptNumber = noClicks + 1; // this "yes" click, counting how many "no"s came before it
+
+  document.getElementById('mainScene').style.display = 'none';
+  const scene = document.getElementById('successScene');
+  scene.classList.add('show');
+  document.getElementById('attemptsLine').textContent =
+    noClicks === 0
+      ? "// zgodziła się za pierwszym razem 💗"
+      : `// zgodziła się dopiero po ${noClicks} próbach unikania „no” 😄`;
+
+  spawnParticles(scene);
+
+  try{
+    await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        embeds: [{
+          title: "💌 Ala odpowiedziała na walentynkowe pytanie!",
+          description: `**Odpowiedź:** TAK 💗\n**Kliknięcie „yes” numer:** ${attemptNumber}\n**Liczba prób unikania („no”):** ${noClicks}`,
+          color: 16738468
+        }]
+      })
+    });
+  }catch(e){
+    // silently ignore network errors, the page experience shouldn't break
+    console.warn("webhook error", e);
+  }
+}
+
+function spawnParticles(scene){
+  const interval = setInterval(()=>{
+    if(!scene.classList.contains('show')){ clearInterval(interval); return; }
+    const p = document.createElement('div');
+    p.className='particle';
+    const size = Math.random()*6+3;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = (Math.random()*100)+'%';
+    p.style.top = '100%';
+    p.style.animationDuration = (Math.random()*4+4)+'s';
+    scene.appendChild(p);
+    setTimeout(()=>p.remove(), 9000);
+  }, 220);
+}
+</script>
+
+</body>
+</html>
